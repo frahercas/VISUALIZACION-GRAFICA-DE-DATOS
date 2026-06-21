@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Actividad 8. Ejercicio B - Tablero CONEVAL</title>
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+    header {
+      background: linear-gradient(135deg, #123b7a, #00a65a);
+      color: white;
+      padding: 28px 36px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; max-width: 980px; line-height: 1.45; }
+    main { padding: 24px; max-width: 1280px; margin: auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    .card h2 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      color: #123b7a;
+    }
+    .card p {
+      margin: 0 0 14px;
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .chart { width: 100%; height: 380px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 7px 8px;
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #eef4ff; color: #123b7a; }
+    .full { grid-column: 1 / -1; }
+    footer {
+      margin-top: 24px;
+      padding: 18px;
+      color: #4b5563;
+      font-size: 13px;
+      text-align: center;
+    }
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; }
+      main { padding: 12px; }
+      .chart { height: 330px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Actividad 8. Ejercicio B</h1>
+    <p>Tablero interactivo con Google Charts: 10 años de medición de pobreza en México, CONEVAL 2008-2018.</p>
+
+    <section class="student-info" aria-label="Datos de presentación">
+      <div><strong>Alumno</strong>Francisco Hernandez Castillo</div>
+      <div><strong>Profesor</strong>YAZID LEON FERNANDEZ DE LARA</div>
+      <div><strong>Materia</strong>VISUALIZACION GRAFICA DE DATOS</div>
+      <div><strong>Universidad</strong>Universidad del Valle de Mexico</div>
+      <div><strong>Actividad</strong>Actividad 8. Ejercicio B</div>
+    </section>
+  </header>
+
+  <main>
+    <section class="grid">
+      <article class="card">
+        <h2>1. Evolución de personas en pobreza</h2>
+        <p>Gráfico de líneas para observar la tendencia nacional en millones de personas.</p>
+        <div id="chart_pobreza_nacional" class="chart"></div>
+        <div id="table_pobreza_nacional"></div>
+      </article>
+
+      <article class="card">
+        <h2>2. Pobreza vs. pobreza extrema</h2>
+        <p>Gráfico de áreas para comparar porcentajes nacionales y ver la reducción de pobreza extrema.</p>
+        <div id="chart_pobreza_extrema" class="chart"></div>
+        <div id="table_pobreza_extrema"></div>
+      </article>
+
+      <article class="card">
+        <h2>3. Carencias sociales 2008 y 2018</h2>
+        <p>Gráfico de columnas agrupadas para comparar indicadores de carencia social.</p>
+        <div id="chart_carencias" class="chart"></div>
+        <div id="table_carencias"></div>
+      </article>
+
+      <article class="card">
+        <h2>4. Brechas sociales en 2018</h2>
+        <p>Gráfico de barras horizontales para identificar grupos con mayor porcentaje de pobreza.</p>
+        <div id="chart_brechas" class="chart"></div>
+        <div id="table_brechas"></div>
+      </article>
+
+      <article class="card full">
+        <h2>5. Entidades con mayor pobreza en 2018</h2>
+        <p>Treemap para visualizar la concentración de entidades federativas con mayor porcentaje de población en pobreza.</p>
+        <div id="chart_entidades" class="chart"></div>
+        <div id="table_entidades"></div>
+      </article>
+    </section>
+    <footer>
+      Francisco Hernandez Castillo · VISUALIZACION GRAFICA DE DATOS · Universidad del Valle de Mexico<br>
+      Fuente: CONEVAL (2019), Comunicado de prensa No. 10: 10 años de medición de pobreza en México, avances y retos en política social.
+    </footer>
+  </main>
+
+<script>
+google.charts.load('current', { packages: ['corechart', 'table', 'treemap'] });
+google.charts.setOnLoadCallback(drawDashboard);
+
+const pobrezaNacional = [[2008, 49.489496, 44.4], [2010, 52.81302, 46.1], [2012, 53.349902, 45.5], [2014, 55.341556, 46.2], [2016, 53.418151, 43.6], [2018, 52.425887, 41.9]];
+const pobrezaExtrema = [[2008, 12.328176, 11.0], [2010, 12.96469, 11.3], [2012, 11.52895, 9.8], [2014, 11.442303, 9.5], [2016, 9.375581, 7.6], [2018, 9.310153, 7.4]];
+const carencias = [["Rezago educativo", 21.9, 16.9], ["Servicios de salud", 38.4, 16.2], ["Seguridad social", 65.0, 57.3], ["Calidad y espacios de vivienda", 17.7, 11.1], ["Servicios básicos en vivienda", 22.9, 19.8], ["Acceso a la alimentación", 21.7, 20.4]];
+const brechas2018 = [["Rural", 55.3], ["Urbano", 37.6], ["Hablante de lengua indígena", 74.9], ["No hablante de lengua indígena", 39.4], ["Mujeres", 42.4], ["Hombres", 41.4], ["Menores de 18 años", 49.6], ["Jóvenes 12-29 años", 42.4], ["Adultos mayores 65+", 41.1]];
+const entidades2018 = [["Chiapas", 76.4], ["Guerrero", 66.5], ["Oaxaca", 66.4], ["Veracruz", 61.8], ["Puebla", 58.9], ["Tabasco", 53.6], ["Morelos", 50.8], ["Tlaxcala", 48.4], ["Zacatecas", 46.8], ["Campeche", 46.2]];
+
+function drawDashboard() {
+  drawPobrezaNacional();
+  drawPobrezaExtrema();
+  drawCarencias();
+  drawBrechas();
+  drawEntidades();
+}
+
+function drawPobrezaNacional() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('number', 'Año');
+  data.addColumn('number', 'Millones de personas');
+  data.addRows(pobrezaNacional.map(r => [r[0], r[1]]));
+
+  const options = {
+    legend: { position: 'bottom' },
+    curveType: 'function',
+    pointSize: 6,
+    hAxis: { title: 'Año', format: '####' },
+    vAxis: { title: 'Millones de personas' },
+    chartArea: { width: '78%', height: '68%' }
+  };
+  new google.visualization.LineChart(document.getElementById('chart_pobreza_nacional')).draw(data, options);
+
+  const table = new google.visualization.DataTable();
+  table.addColumn('number', 'Año');
+  table.addColumn('number', 'Millones');
+  table.addColumn('number', 'Porcentaje');
+  table.addRows(pobrezaNacional);
+  new google.visualization.Table(document.getElementById('table_pobreza_nacional')).draw(table, {showRowNumber: false, width: '100%'});
+}
+
+function drawPobrezaExtrema() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('number', 'Año');
+  data.addColumn('number', 'Pobreza (%)');
+  data.addColumn('number', 'Pobreza extrema (%)');
+  data.addRows(pobrezaNacional.map((r, i) => [r[0], r[2], pobrezaExtrema[i][2]]));
+
+  const options = {
+    isStacked: false,
+    legend: { position: 'bottom' },
+    hAxis: { title: 'Año', format: '####' },
+    vAxis: { title: 'Porcentaje de población' },
+    chartArea: { width: '78%', height: '68%' }
+  };
+  new google.visualization.AreaChart(document.getElementById('chart_pobreza_extrema')).draw(data, options);
+
+  const table = new google.visualization.DataTable();
+  table.addColumn('number', 'Año');
+  table.addColumn('number', 'Pobreza (%)');
+  table.addColumn('number', 'Pobreza extrema (%)');
+  table.addRows(pobrezaNacional.map((r, i) => [r[0], r[2], pobrezaExtrema[i][2]]));
+  new google.visualization.Table(document.getElementById('table_pobreza_extrema')).draw(table, {showRowNumber: false, width: '100%'});
+}
+
+function drawCarencias() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('string', 'Carencia social');
+  data.addColumn('number', '2008');
+  data.addColumn('number', '2018');
+  data.addRows(carencias);
+
+  const options = {
+    legend: { position: 'bottom' },
+    hAxis: { title: 'Indicador' },
+    vAxis: { title: 'Porcentaje' },
+    chartArea: { width: '72%', height: '62%' }
+  };
+  new google.visualization.ColumnChart(document.getElementById('chart_carencias')).draw(data, options);
+
+  new google.visualization.Table(document.getElementById('table_carencias')).draw(data, {showRowNumber: false, width: '100%'});
+}
+
+function drawBrechas() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('string', 'Grupo');
+  data.addColumn('number', 'Pobreza 2018 (%)');
+  data.addRows(brechas2018);
+
+  const options = {
+    legend: { position: 'none' },
+    hAxis: { title: 'Porcentaje' },
+    vAxis: { title: 'Grupo' },
+    chartArea: { width: '58%', height: '72%' }
+  };
+  new google.visualization.BarChart(document.getElementById('chart_brechas')).draw(data, options);
+
+  new google.visualization.Table(document.getElementById('table_brechas')).draw(data, {showRowNumber: false, width: '100%'});
+}
+
+function drawEntidades() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('string', 'Entidad');
+  data.addColumn('string', 'Padre');
+  data.addColumn('number', 'Porcentaje');
+  data.addRows([['México', null, 0]].concat(entidades2018.map(r => [r[0], 'México', r[1]])));
+
+  const options = {
+    minColor: '#d7f2d7',
+    midColor: '#66bb6a',
+    maxColor: '#0b6b35',
+    headerHeight: 20,
+    fontColor: 'black',
+    showScale: true,
+    generateTooltip: showFullTooltip
+  };
+  new google.visualization.TreeMap(document.getElementById('chart_entidades')).draw(data, options);
+
+  const table = new google.visualization.DataTable();
+  table.addColumn('string', 'Entidad');
+  table.addColumn('number', 'Pobreza 2018 (%)');
+  table.addRows(entidades2018);
+  new google.visualization.Table(document.getElementById('table_entidades')).draw(table, {showRowNumber: false, width: '100%'});
+}
+
+function showFullTooltip(row, size, value) {
+  return '<div style="background:#fff;padding:10px;border:1px solid #ccc">' +
+         '<strong>' + entidades2018[row - 1]?.[0] + '</strong><br>' +
+         'Pobreza 2018: ' + value + '%</div>';
+}
+
+window.addEventListener('resize', drawDashboard);
+</script>
+</body>
+</html>
